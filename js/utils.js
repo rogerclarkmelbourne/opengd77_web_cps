@@ -31,6 +31,50 @@ const Utils = {
   },
 
   /**
+   * Get a channel mode definition by its numeric codeplug value.
+   * Falls back to the first mode (analogue) for unknown values.
+   */
+  getChannelModeByValue(value) {
+    return CONFIG.CHANNEL_MODES.find(mode => mode.value === Number(value)) || CONFIG.CHANNEL_MODES[0];
+  },
+
+  /**
+   * Get a channel mode definition by its stored label.
+   * Falls back to the first mode (analogue) for unknown labels.
+   */
+  getChannelModeByLabel(label) {
+    return CONFIG.CHANNEL_MODES.find(mode => mode.label === label) || CONFIG.CHANNEL_MODES[0];
+  },
+
+  /**
+   * Get the numeric codeplug value for a channel mode label.
+   */
+  getChannelModeValue(label) {
+    return this.getChannelModeByLabel(label).value;
+  },
+
+  /**
+   * Get the stored label for a numeric channel mode value.
+   */
+  getChannelModeLabel(value) {
+    return this.getChannelModeByValue(value).label;
+  },
+
+  /**
+   * Get the short display label for a channel mode.
+   */
+  getChannelModeShortLabel(label) {
+    return this.getChannelModeByLabel(label).shortLabel;
+  },
+
+  /**
+   * Check whether a channel mode uses the digital (DMR) field set.
+   */
+  isDigitalChannelType(label) {
+    return this.getChannelModeByLabel(label).digital;
+  },
+
+  /**
    * Show a toast notification
    */
   toast(message, type = 'info', duration = 30000) {

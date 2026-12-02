@@ -87,12 +87,6 @@ const G77 = {
     APRS_CONFIGS: 8
   },
   
-  // Channel modes
-  CH_MODE: {
-    ANALOG: 0,
-    DIGITAL: 1
-  },
-  
   // Contact types
   CALL_TYPE: {
     GROUP: 0,
@@ -307,7 +301,7 @@ const G77 = {
    * Offset 0-15:  name[16]
    * Offset 16-19: rxFreq (uint32, BCD)
    * Offset 20-23: txFreq (uint32, BCD)
-   * Offset 24:    chMode (0=Analog, 1=Digital)
+   * Offset 24:    chMode (numeric channel mode, see CONFIG.CHANNEL_MODES)
    * Offset 25:    libreDMR_Power
    * Offset 26:    locationLat0 (LS byte)
    * Offset 27:    tot
@@ -354,8 +348,9 @@ const G77 = {
       return null;
     }
     
-    // Channel mode: byte at offset 24 (0 = Analog, 1 = Digital)
+    // Channel mode: byte at offset 24 (see CONFIG.CHANNEL_MODES for values)
     const chMode = data[offset + 24];
+    const channelMode = Utils.getChannelModeByValue(chMode);
     
     // Power level: byte at offset 25
     const powerLevel = data[offset + 25];
@@ -460,12 +455,12 @@ const G77 = {
       id: Utils.generateId(),
       number: number,
       name: name,
-      type: chMode === this.CH_MODE.DIGITAL ? CONFIG.CHANNEL_TYPES.DIGITAL : CONFIG.CHANNEL_TYPES.ANALOG,
+      type: channelMode.label,
       rxFreq: rxFreq,
       txFreq: txFreq,
       bandwidth: bandwidth,
-      colorCode: chMode === this.CH_MODE.DIGITAL ? colorCode : 0,
-      timeslot: chMode === this.CH_MODE.DIGITAL ? timeslot : 1,
+      colorCode: channelMode.digital ? colorCode : 0,
+      timeslot: channelMode.digital ? timeslot : 1,
       contact: null,  // Will be resolved after contacts are parsed
       contactIndex: contactIndex,
       tgList: null,   // Will be resolved after TG lists are parsed
@@ -877,7 +872,7 @@ const G77 = {
     const txFreqBcd = view.getUint32(offset + 20, true);
     const txFreq = this.bcdToFrequency(txFreqBcd);
     
-    // Channel mode: byte at offset 24
+    // Channel mode: byte at offset 24 (see CONFIG.CHANNEL_MODES for values)
     const chMode = data[offset + 24];
     
     // Power level: byte at offset 25
@@ -940,7 +935,7 @@ const G77 = {
     return {
       rxFreq: rxFreq > 0 ? rxFreq : 145.500,
       txFreq: txFreq > 0 ? txFreq : 145.500,
-      type: chMode === this.CH_MODE.DIGITAL ? 'Digital' : 'Analogue',
+      type: Utils.getChannelModeLabel(chMode),
       power: this.POWER_LEVELS[powerLevel] || 'Master',
       bandwidth: bandwidth,
       rxTone: rxTone,
@@ -1425,7 +1420,7 @@ const G77 = {
    * Key offsets for VFO:
    * Offset 16-19: rxFreq (uint32, BCD)
    * Offset 20-23: txFreq (uint32, BCD)
-   * Offset 24:    chMode (0=Analog, 1=Digital)
+   * Offset 24:    chMode (numeric channel mode, see CONFIG.CHANNEL_MODES)
    * Offset 25:    power level
    * Offset 32-33: rxTone (uint16)
    * Offset 34-35: txTone (uint16)
@@ -1453,7 +1448,7 @@ const G77 = {
     view.setUint32(offset + 20, this.frequencyToBcd(vfo.txFreq), true);
     
     // Channel mode
-    data[offset + 24] = vfo.type === 'Digital' ? this.CH_MODE.DIGITAL : this.CH_MODE.ANALOG;
+    data[offset + 24] = Utils.getChannelModeValue(vfo.type);
     
     // Power level
     const powerIndex = this.POWER_LEVELS.indexOf(vfo.power);
@@ -1802,7 +1797,7 @@ const G77 = {
    * Offset 0-15:  name[16]
    * Offset 16-19: rxFreq (uint32, BCD)
    * Offset 20-23: txFreq (uint32, BCD)
-   * Offset 24:    chMode (0=Analog, 1=Digital)
+   * Offset 24:    chMode (numeric channel mode, see CONFIG.CHANNEL_MODES)
    * Offset 25:    libreDMR_Power
    * Offset 26:    locationLat0 (LS byte)
    * Offset 27:    tot
@@ -1842,7 +1837,7 @@ const G77 = {
     view.setUint32(offset + 20, this.frequencyToBcd(channel.txFreq), true);
     
     // Channel mode
-    data[offset + 24] = channel.type === CONFIG.CHANNEL_TYPES.DIGITAL ? this.CH_MODE.DIGITAL : this.CH_MODE.ANALOG;
+    data[offset + 24] = Utils.getChannelModeValue(channel.type);
     
     // Power level
     const powerIndex = this.POWER_LEVELS.indexOf(channel.power);

@@ -1437,14 +1437,14 @@ const UI = {
         </td>
         <td>${Utils.escapeHtml(ch.name)}</td>
         <td>
-          <span class="channel-type ${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'digital' : 'analog'}">
-            ${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'DMR' : 'FM'}
+          <span class="channel-type ${Utils.isDigitalChannelType(ch.type) ? 'digital' : 'analog'}">
+            ${Utils.getChannelModeShortLabel(ch.type)}
           </span>
         </td>
         <td>${Utils.formatFrequency(ch.rxFreq)}</td>
         <td>${Utils.formatFrequency(ch.txFreq)}</td>
-        <td>${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? `CC${ch.colorCode}` : (ch.txTone !== 'None' ? ch.txTone : '-')}</td>
-        <td>${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? `TS${ch.timeslot}` : '-'}</td>
+        <td>${Utils.isDigitalChannelType(ch.type) ? `CC${ch.colorCode}` : (ch.txTone !== 'None' ? ch.txTone : '-')}</td>
+        <td>${Utils.isDigitalChannelType(ch.type) ? `TS${ch.timeslot}` : '-'}</td>
         <td>${ch.contact || '-'}</td>
         <td>${ch.power}</td>
         <td class="actions">
@@ -1570,14 +1570,14 @@ const UI = {
         </td>
         <td>${Utils.escapeHtml(ch.name)}</td>
         <td>
-          <span class="channel-type ${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'digital' : 'analog'}">
-            ${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'DMR' : 'FM'}
+          <span class="channel-type ${Utils.isDigitalChannelType(ch.type) ? 'digital' : 'analog'}">
+            ${Utils.getChannelModeShortLabel(ch.type)}
           </span>
         </td>
         <td>${Utils.formatFrequency(ch.rxFreq)}</td>
         <td>${Utils.formatFrequency(ch.txFreq)}</td>
-        <td>${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'CC' + ch.colorCode : (ch.txTone !== 'None' ? ch.txTone : '-')}</td>
-        <td>${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'TS' + ch.timeslot : '-'}</td>
+        <td>${Utils.isDigitalChannelType(ch.type) ? 'CC' + ch.colorCode : (ch.txTone !== 'None' ? ch.txTone : '-')}</td>
+        <td>${Utils.isDigitalChannelType(ch.type) ? 'TS' + ch.timeslot : '-'}</td>
         <td>${ch.contact || '-'}</td>
         <td>${ch.power}</td>
         <td class="actions">
@@ -1741,8 +1741,9 @@ const UI = {
         <div class="form-group">
           <label class="form-label">Type</label>
           <select class="form-select" id="editChannelType" onchange="UI.toggleChannelTypeFields()">
-            <option value="Analogue" ${channel.type === CONFIG.CHANNEL_TYPES.ANALOG ? 'selected' : ''}>Analog (FM)</option>
-            <option value="Digital" ${channel.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'selected' : ''}>Digital (DMR)</option>
+            ${CONFIG.CHANNEL_MODES.map(mode => 
+              `<option value="${Utils.escapeHtml(mode.label)}" ${channel.type === mode.label ? 'selected' : ''}>${Utils.escapeHtml(mode.uiLabel)}</option>`
+            ).join('')}
           </select>
         </div>
       </div>
@@ -1766,7 +1767,7 @@ const UI = {
         </button>
       </div>
       
-      <div id="analogFields" style="display: ${channel.type === CONFIG.CHANNEL_TYPES.ANALOG ? '' : 'none'}">
+      <div id="analogFields" style="display: ${Utils.isDigitalChannelType(channel.type) ? 'none' : ''}">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Bandwidth</label>
@@ -1830,7 +1831,7 @@ const UI = {
         </div>
       </div>
       
-      <div id="digitalFields" style="display: ${channel.type === CONFIG.CHANNEL_TYPES.DIGITAL ? '' : 'none'}">
+      <div id="digitalFields" style="display: ${Utils.isDigitalChannelType(channel.type) ? '' : 'none'}">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Color Code</label>
@@ -1933,7 +1934,7 @@ const UI = {
         </div>
       </div>
       
-      <div id="digitalDmoFields" style="display: ${channel.type === CONFIG.CHANNEL_TYPES.DIGITAL ? '' : 'none'}">
+      <div id="digitalDmoFields" style="display: ${Utils.isDigitalChannelType(channel.type) ? '' : 'none'}">
         <div class="form-row">
           <div class="form-group">
             <label><input type="checkbox" id="editChannelForceDmo" ${channel.forceDmo ? 'checked' : ''}> Force DMO</label>
@@ -1942,7 +1943,7 @@ const UI = {
         </div>
       </div>
       
-      <div id="digitalTaFields" style="display: ${channel.type === CONFIG.CHANNEL_TYPES.DIGITAL ? '' : 'none'}">
+      <div id="digitalTaFields" style="display: ${Utils.isDigitalChannelType(channel.type) ? '' : 'none'}">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">TS1 Talker Alias TX</label>
@@ -2009,17 +2010,18 @@ const UI = {
    */
   toggleChannelTypeFields() {
     const type = document.getElementById('editChannelType').value;
-    document.getElementById('analogFields').style.display = type === 'Analogue' ? '' : 'none';
-    document.getElementById('digitalFields').style.display = type === 'Digital' ? '' : 'none';
+    const isDigital = Utils.isDigitalChannelType(type);
+    document.getElementById('analogFields').style.display = isDigital ? 'none' : '';
+    document.getElementById('digitalFields').style.display = isDigital ? '' : 'none';
     // Show/hide Force DMO fields for digital channels
     const dmoFields = document.getElementById('digitalDmoFields');
     if (dmoFields) {
-      dmoFields.style.display = type === 'Digital' ? '' : 'none';
+      dmoFields.style.display = isDigital ? '' : 'none';
     }
     // Show/hide Talker Alias fields for digital channels
     const taFields = document.getElementById('digitalTaFields');
     if (taFields) {
-      taFields.style.display = type === 'Digital' ? '' : 'none';
+      taFields.style.display = isDigital ? '' : 'none';
     }
   },
 
@@ -6052,7 +6054,7 @@ const UI = {
     // VFO A fields
     if (document.getElementById('vfoARxFreq')) document.getElementById('vfoARxFreq').value = vfoA.rxFreq || 145.500;
     if (document.getElementById('vfoATxFreq')) document.getElementById('vfoATxFreq').value = vfoA.txFreq || 145.500;
-    if (document.getElementById('vfoAMode')) document.getElementById('vfoAMode').value = vfoA.type || 'Analogue';
+    if (document.getElementById('vfoAMode')) document.getElementById('vfoAMode').value = vfoA.type || CONFIG.CHANNEL_TYPES.ANALOG;
     if (document.getElementById('vfoAPower')) document.getElementById('vfoAPower').value = vfoA.power || 'Master';
     if (document.getElementById('vfoABandwidth')) document.getElementById('vfoABandwidth').value = vfoA.bandwidth || 12.5;
     if (document.getElementById('vfoARxTone')) document.getElementById('vfoARxTone').value = vfoA.rxTone || 'None';
@@ -6075,7 +6077,7 @@ const UI = {
     // VFO B fields
     if (document.getElementById('vfoBRxFreq')) document.getElementById('vfoBRxFreq').value = vfoB.rxFreq || 433.500;
     if (document.getElementById('vfoBTxFreq')) document.getElementById('vfoBTxFreq').value = vfoB.txFreq || 433.500;
-    if (document.getElementById('vfoBMode')) document.getElementById('vfoBMode').value = vfoB.type || 'Analogue';
+    if (document.getElementById('vfoBMode')) document.getElementById('vfoBMode').value = vfoB.type || CONFIG.CHANNEL_TYPES.ANALOG;
     if (document.getElementById('vfoBPower')) document.getElementById('vfoBPower').value = vfoB.power || 'Master';
     if (document.getElementById('vfoBBandwidth')) document.getElementById('vfoBBandwidth').value = vfoB.bandwidth || 12.5;
     if (document.getElementById('vfoBRxTone')) document.getElementById('vfoBRxTone').value = vfoB.rxTone || 'None';
@@ -6114,6 +6116,9 @@ const UI = {
     const contactOptions = buildOptions(contacts);
     const tgListOptions = buildOptions(tgLists);
     const aprsOptions = buildOptions(aprsConfigs);
+    const modeOptions = CONFIG.CHANNEL_MODES.map(mode => 
+      `<option value="${Utils.escapeHtml(mode.label)}">${Utils.escapeHtml(mode.uiLabel)}</option>`
+    ).join('');
     
     // Helper function to set dropdown HTML
     const setDropdown = (id, options) => {
@@ -6122,6 +6127,8 @@ const UI = {
     };
     
     // Populate VFO A and VFO B dropdowns
+    setDropdown('vfoAMode', modeOptions);
+    setDropdown('vfoBMode', modeOptions);
     setDropdown('vfoAContact', contactOptions);
     setDropdown('vfoATgList', tgListOptions);
     setDropdown('vfoAAprs', aprsOptions);

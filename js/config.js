@@ -2,6 +2,20 @@
  * OpenGD77 CPS Web - Configuration
  */
 
+/**
+ * Master list of radio channel modes.
+ *
+ * `value` is the numeric mode stored in the codeplug (channel offset 24).
+ * This is the single source of truth for mode names and numbering. Append new
+ * modes to the end so existing codeplug values never change.
+ */
+const CHANNEL_MODES = [
+  { key: 'ANALOG',       value: 0, label: 'Analogue',     uiLabel: 'Analog (FM)',     shortLabel: 'FM',           digital: false },
+  { key: 'DIGITAL',      value: 1, label: 'Digital',      uiLabel: 'Digital (DMR)',   shortLabel: 'DMR',          digital: true  },
+  { key: 'FM_BROADCAST', value: 2, label: 'FM Broadcast', uiLabel: 'FM Broadcast',    shortLabel: 'FM Broadcast', digital: false },
+  { key: 'AM',           value: 3, label: 'AM',           uiLabel: 'AM',              shortLabel: 'AM',           digital: false }
+];
+
 const CONFIG = {
   // API endpoints
   API_BASE: '',//https://api.grid.radio',
@@ -246,11 +260,10 @@ const CONFIG = {
     { catalogueNumber: '57172U', name: 'UmKA-1',    rx1: 437.625, tx1: 0,       txCtcss: 0,     armCtcss: 0,    rx2: 0,       tx2: 0,       rx3: 437.625, tx3: 0, aprsConfig: '' }
   ],
   
-  // Channel types
-  CHANNEL_TYPES: {
-    ANALOG: 'Analogue',
-    DIGITAL: 'Digital'
-  },
+  // Channel modes - derived from the single master list above
+  CHANNEL_MODES,
+  CHANNEL_TYPES: Object.fromEntries(CHANNEL_MODES.map(mode => [mode.key, mode.label])),
+  CHANNEL_MODE_VALUES: Object.fromEntries(CHANNEL_MODES.map(mode => [mode.key, mode.value])),
   
   // Contact types
   CONTACT_TYPES: {
@@ -374,7 +387,10 @@ Object.freeze(CONFIG.DEFAULT_SATELLITES);
 CONFIG.DEFAULT_SATELLITES.forEach(sat => Object.freeze(sat));
 Object.freeze(CONFIG.TLE_SOURCES);
 Object.keys(CONFIG.TLE_SOURCES).forEach(key => Object.freeze(CONFIG.TLE_SOURCES[key]));
+Object.freeze(CONFIG.CHANNEL_MODES);
+CONFIG.CHANNEL_MODES.forEach(mode => Object.freeze(mode));
 Object.freeze(CONFIG.CHANNEL_TYPES);
+Object.freeze(CONFIG.CHANNEL_MODE_VALUES);
 Object.freeze(CONFIG.CONTACT_TYPES);
 Object.freeze(CONFIG.STORAGE);
 Object.freeze(CONFIG.CACHE);

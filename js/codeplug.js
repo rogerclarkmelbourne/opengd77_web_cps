@@ -1,9 +1,5 @@
 class Codeplug {
 
-  // Channel modes
-  static  CH_MODE =  { ANALOG: 0, DIGITAL: 1 };
-
-
   constructor() {
     this.reset();
     this.modified = false;
@@ -64,7 +60,7 @@ class Codeplug {
     this.vfoA = {
       rxFreq: 145.500,
       txFreq: 145.500,
-      type: 'Analogue',
+      type: CONFIG.CHANNEL_TYPES.ANALOG,
       power: 'Master',
       bandwidth: 12.5,
       rxTone: 'None',
@@ -90,7 +86,7 @@ class Codeplug {
     this.vfoB = {
       rxFreq: 433.500,
       txFreq: 433.500,
-      type: 'Analogue',
+      type: CONFIG.CHANNEL_TYPES.ANALOG,
       power: 'Master',
       bandwidth: 12.5,
       rxTone: 'None',
@@ -688,7 +684,7 @@ class Codeplug {
       
       const channel = this.createChannel({
         name: Utils.truncate(row['Channel Name'] || '', CONFIG.LIMITS.CHANNEL_NAME_LEN),
-        type: row['Channel Type'] === 'Digital' ? CONFIG.CHANNEL_TYPES.DIGITAL : CONFIG.CHANNEL_TYPES.ANALOG,
+        type: Utils.getChannelModeByLabel(row['Channel Type']).label,
         rxFreq: Utils.parseFrequency(row['Rx Frequency']),
         txFreq: Utils.parseFrequency(row['Tx Frequency']),
         bandwidth: parseFloat(row['Bandwidth (kHz)']) || 12.5,
@@ -968,12 +964,12 @@ class Codeplug {
     const rows = this.channels.map(ch => ({
       'Channel Number': ch.number,
       'Channel Name': ch.name,
-      'Channel Type': ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'Digital' : 'Analogue',
+      'Channel Type': ch.type,
       'Rx Frequency': '\t' + Utils.formatFrequency(ch.rxFreq),
       'Tx Frequency': '\t' + Utils.formatFrequency(ch.txFreq),
-      'Bandwidth (kHz)': ch.type === CONFIG.CHANNEL_TYPES.ANALOG ? ch.bandwidth : '',
-      'Colour Code': ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? ch.colorCode : '',
-      'Timeslot': ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? ch.timeslot : '',
+      'Bandwidth (kHz)': Utils.isDigitalChannelType(ch.type) ? '' : ch.bandwidth,
+      'Colour Code': Utils.isDigitalChannelType(ch.type) ? ch.colorCode : '',
+      'Timeslot': Utils.isDigitalChannelType(ch.type) ? ch.timeslot : '',
       'Contact': ch.contact || '',
       'TG List': ch.tgList || 'None',
       'DMR ID': ch.dmrId || 'None',
@@ -1739,6 +1735,8 @@ class Codeplug {
       channels: this.channels.length,
       analogChannels: this.channels.filter(c => c.type === CONFIG.CHANNEL_TYPES.ANALOG).length,
       digitalChannels: this.channels.filter(c => c.type === CONFIG.CHANNEL_TYPES.DIGITAL).length,
+      fmBroadcastChannels: this.channels.filter(c => c.type === CONFIG.CHANNEL_TYPES.FM_BROADCAST).length,
+      amChannels: this.channels.filter(c => c.type === CONFIG.CHANNEL_TYPES.AM).length,
       contacts: this.contacts.length,
       tgLists: this.tgLists.length,
       zones: this.zones.length,

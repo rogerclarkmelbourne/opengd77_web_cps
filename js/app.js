@@ -4936,7 +4936,7 @@ Object.assign(App, {
                         <td>${Utils.escapeHtml(ch.name)}</td>
                         <td>${ch.rxFreq} MHz</td>
                         <td>${ch.txFreq} MHz</td>
-                        <td>${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'DMR' : 'FM'}</td>
+                        <td>${Utils.getChannelModeShortLabel(ch.type)}</td>
                       </tr>
                     `).join('')}
                     ${channels.length > 20 ? `<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">... and ${channels.length - 20} more channels</td></tr>` : ''}
@@ -5032,7 +5032,7 @@ Object.assign(App, {
                         <td>${Utils.escapeHtml(ch.name)}</td>
                         <td>${ch.rxFreq} MHz</td>
                         <td>${ch.txFreq} MHz</td>
-                        <td>${ch.type === CONFIG.CHANNEL_TYPES.DIGITAL ? 'DMR' : 'FM'}</td>
+                        <td>${Utils.getChannelModeShortLabel(ch.type)}</td>
                       </tr>
                     `).join('')}
                     ${channels.length > 20 ? `<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">... and ${channels.length - 20} more channels</td></tr>` : ''}
